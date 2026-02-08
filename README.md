@@ -8,6 +8,51 @@
 
 ---
 
+<h2 align="center">📥 立即下载</h2>
+
+<p align="center">
+  <b>选择您的操作系统，下载后解压即可使用</b>
+</p>
+
+<table align="center">
+  <tr>
+    <td align="center" width="200">
+      <h3>🍎 macOS</h3>
+      <a href="https://github.com/anon-research-tools/yindian/releases/latest/download/引典_v2.0.0_macOS.zip">
+        <img src="https://img.shields.io/badge/下载-macOS-black?style=for-the-badge&logo=apple" alt="Download for macOS"/>
+      </a>
+      <br/><br/>
+      <sub>解压后双击<br/><code>启动引典.command</code></sub>
+    </td>
+    <td align="center" width="200">
+      <h3>🪟 Windows</h3>
+      <a href="https://github.com/anon-research-tools/yindian/releases/latest/download/引典_v2.0.0_Windows.zip">
+        <img src="https://img.shields.io/badge/下载-Windows-blue?style=for-the-badge&logo=windows" alt="Download for Windows"/>
+      </a>
+      <br/><br/>
+      <sub>解压后双击<br/><code>setup.bat</code></sub>
+    </td>
+    <td align="center" width="200">
+      <h3>🐧 Linux</h3>
+      <a href="https://github.com/anon-research-tools/yindian/releases/latest/download/引典_v2.0.0_Linux.tar.gz">
+        <img src="https://img.shields.io/badge/下载-Linux-orange?style=for-the-badge&logo=linux" alt="Download for Linux"/>
+      </a>
+      <br/><br/>
+      <sub>解压后运行<br/><code>./setup.command</code></sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <sub>⚠️ 首次运行需要联网安装依赖，请耐心等待 | 需要 Python 3.9+ 环境</sub>
+</p>
+
+<p align="center">
+  <a href="https://github.com/anon-research-tools/yindian/releases">📋 查看所有版本</a>
+</p>
+
+---
+
 ## 目录
 
 - [核心功能](#核心功能)

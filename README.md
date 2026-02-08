@@ -1,286 +1,403 @@
-# 引典 v2.0 - 古籍引文智能匹配系统
+# 引典 (YinDian) - 古籍引文智能匹配系统
 
-> Japanese-Swiss Design Edition
+[![Release](https://img.shields.io/github/v/release/anon-research-tools/yindian)](https://github.com/anon-research-tools/yindian/releases)
+[![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-blue)](https://github.com/anon-research-tools/yindian/releases)
+[![Python](https://img.shields.io/badge/python-3.9+-green)](https://www.python.org/)
 
-**引典 (YinDian)** 是一个专注于古籍文献的智能引文匹配系统，通过 OCR 识别和智能算法自动追踪文献引用来源。
-
----
-
-## ⚡ 快速开始
-
-### 启动应用
-
-**双击启动** (macOS):
-```
-引典v2.app
-```
-
-或使用终端:
-```bash
-cd software
-export YINDIAN_UI_VERSION=v2
-python3 main.py
-```
-
-### 完整文档
-
-- **[完整安装指南](docs/COMPLETE_SETUP_GUIDE.md)** ⭐ 推荐首先阅读
-- **[快速开始](docs/QUICK_START.md)** - 启动方法
-- **[用户手册](docs/USER_GUIDE.md)** - 功能详解
-- **[开发者指南](docs/DEVELOPER_GUIDE.md)** - 代码架构
-- **[文档索引](docs/README.md)** - 完整文档列表
+**引典**是一个专为古籍文献研究设计的智能引文匹配系统。它能够自动识别古籍 PDF 中的文本，并在大规模语料库中追踪引文来源，帮助研究者快速定位文献出处。
 
 ---
 
-## 🎨 核心特性
+## 目录
 
-### 智能处理流程
-- **PDF 自动解析**: 支持批量上传和处理
-- **OCR 识别**: PaddleOCR 高精度文本识别
-- **智能匹配**: 基于 Whoosh 和 SimHash 的引文匹配
-- **多格式导出**: HTML、Excel、Word 报告
-
-### 现代化界面
-- **Japanese-Swiss 设计**: 极简主义 + 瑞士设计原则
-- **1440×900 窗口**: 宽屏优化布局
-- **64px 黑色导航栏**: 垂直导航系统
-- **流畅动画**: 60 FPS，200ms 过渡效果
+- [核心功能](#核心功能)
+- [下载安装](#下载安装)
+- [使用指南](#使用指南)
+- [工作原理](#工作原理)
+- [注意事项](#注意事项)
+- [技术规格](#技术规格)
+- [常见问题](#常见问题)
+- [开发者文档](#开发者文档)
 
 ---
 
-## 🗂️ 项目结构
+## 核心功能
 
-```
-software/
-├── main.py                 # 主入口
-├── web_app.py             # Web 版本
-├── requirements.txt       # 依赖清单
-│
-├── core/                  # 核心处理模块
-│   ├── pipeline.py        # 处理流程
-│   ├── ocr_engine.py      # OCR 引擎
-│   ├── matcher.py         # 匹配算法
-│   └── ...
-│
-├── ui/                    # PyQt6 界面
-│   ├── main_window_v2.py  # 主窗口 (v2)
-│   ├── components/        # UI 组件
-│   ├── pages/             # 页面系统
-│   └── styles/            # 样式系统
-│
-├── models/                # 数据模型
-│   ├── document.py        # 文档
-│   ├── project.py         # 项目
-│   └── match_result.py    # 匹配结果
-│
-├── export/                # 报告导出
-│   ├── html_exporter.py   # HTML 报告
-│   ├── excel_exporter.py  # Excel 报告
-│   └── word_exporter.py   # Word 报告
-│
-├── tests/                 # 测试套件
-│   ├── ui/                # UI 测试
-│   ├── integration/       # 集成测试
-│   └── test_data/         # 测试数据
-│
-├── docs/                  # 完整文档
-│   ├── COMPLETE_SETUP_GUIDE.md  # 安装指南
-│   ├── USER_GUIDE.md            # 用户手册
-│   ├── DEVELOPER_GUIDE.md       # 开发指南
-│   └── ...
-│
-├── scripts/               # 构建和启动脚本
-│   ├── build_app.py       # 构建 macOS 应用
-│   ├── run_tests.py       # 测试运行器
-│   └── startup/           # 启动脚本
-│
-├── archive/               # 历史文件归档
-│   ├── old_docs/          # 旧文档
-│   └── old_ui/            # 旧版 UI
-│
-├── assets/                # 资源文件
-├── static/                # 静态资源
-└── 引典v2.app/            # macOS 应用包
-```
+### 1. PDF 文档处理
+- 支持批量上传 PDF 文档
+- 自动提取页面图像（使用 PyMuPDF）
+- 智能分页处理，支持大型文档
+
+### 2. 双引擎 OCR 识别
+| 引擎 | 特点 | 适用场景 |
+|------|------|----------|
+| **PaddleOCR** | 本地运行、免费、速度快 | 常规古籍、批量处理 |
+| **Gemini** | 云端 AI、精度高、需 API Key | 复杂版面、手写体 |
+
+- 自动图像预处理（降噪、二值化、纠偏）
+- 并行 OCR 处理，充分利用多核 CPU
+- 智能缓存，避免重复识别
+
+### 3. 智能引文匹配
+采用三重匹配策略，确保高召回率：
+
+| 策略 | 原理 | 优势 |
+|------|------|------|
+| **滑动窗口** | 逐字符滑动比对 | 精确匹配短引文 |
+| **SimHash** | 文本指纹相似度 | 快速筛选候选 |
+| **Whoosh** | 全文检索索引 | 模糊匹配、容错 |
+
+- 支持繁简体自动转换
+- 异体字规范化处理
+- 可调节匹配阈值
+
+### 4. 多格式报告导出
+- **HTML**: 交互式网页报告，支持高亮显示
+- **Excel**: 结构化数据，便于统计分析
+- **Word**: 学术论文格式，可直接引用
+- **PDF**: 正式报告格式
 
 ---
 
-## 🔧 技术栈
+## 下载安装
 
-### 核心框架
-- **Python 3.13+** - 主要编程语言
-- **PyQt6 6.10+** - GUI 框架
-- **PaddleOCR 3.4+** - OCR 识别引擎
-- **PaddlePaddle 3.0+** - 深度学习框架
+### 方式一：下载分发包（推荐）
 
-### 文本处理
-- **Whoosh 2.7+** - 全文检索引擎
-- **SimHash 2.1+** - 文本相似度计算
-- **jieba 0.42+** - 中文分词
+从 [Release 页面](https://github.com/anon-research-tools/yindian/releases) 下载对应平台的分发包：
 
-### 报告生成
-- **python-docx 1.1+** - Word 文档生成
-- **pandas 2.2+** - 数据处理
-- **openpyxl 3.1+** - Excel 生成
-- **Jinja2 3.1+** - HTML 模板
+| 平台 | 下载文件 | 安装方式 |
+|------|----------|----------|
+| **macOS** | `引典_v2.0.0_macOS.zip` | 解压后双击 `启动引典.command` |
+| **Windows** | `引典_v2.0.0_Windows.zip` | 解压后双击 `setup.bat` |
+| **Linux** | `引典_v2.0.0_Linux.tar.gz` | 解压后运行 `./setup.command` |
 
-### 环境要求
-- macOS 10.15+ (主要测试平台)
-- Python 3.13+
-- 4GB+ RAM
-- 2GB+ 磁盘空间
+> 首次运行会自动安装 Python 依赖，需要联网，请耐心等待。
 
----
-
-## 📦 安装
-
-### 快速安装
+### 方式二：从源码运行
 
 ```bash
 # 1. 克隆项目
-cd software
+git clone https://github.com/anon-research-tools/yindian.git
+cd yindian
 
-# 2. 安装依赖
-python3 -m pip install -r requirements.txt --break-system-packages
+# 2. 创建虚拟环境
+python3 -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
 
-# 3. 启动应用
-export YINDIAN_UI_VERSION=v2
-python3 main.py
+# 3. 安装依赖
+pip install -r requirements.txt
+
+# 4. 启动应用
+python main.py
 ```
 
-### 详细安装
+### 系统要求
 
-请查阅 **[完整安装指南](docs/COMPLETE_SETUP_GUIDE.md)** 了解:
-- 环境准备
-- PyQt6 安装
-- PaddleOCR 配置
-- macOS 应用包构建
-- 常见问题解决
+- **操作系统**: macOS 10.15+ / Windows 10+ / Ubuntu 20.04+
+- **Python**: 3.9 或更高版本
+- **内存**: 4GB+ RAM（处理大型文档建议 8GB+）
+- **磁盘**: 2GB+ 可用空间（含 OCR 模型）
 
 ---
 
-## 🧪 测试
+## 使用指南
 
-```bash
-# 运行所有测试
-python3 scripts/run_tests.py
+### 基本工作流程
 
-# 运行 UI 测试
-python3 tests/ui/test_v2_ui.py
-
-# 运行集成测试
-python3 tests/integration/test_complete_pipeline.py
+```
+┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+│  上传 PDF   │ →  │  OCR 识别   │ →  │  建立索引   │ →  │  匹配引文   │
+│  (原书+古籍) │    │  (提取文本)  │    │  (SimHash)  │    │  (生成报告)  │
+└─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘
 ```
 
+### 详细步骤
+
+#### 1. 创建项目
+启动应用后，点击「新建项目」，输入项目名称。
+
+#### 2. 上传文档
+- **原书 (Source)**: 需要查找引文来源的文档（如某学者的著作）
+- **古籍库 (Target)**: 可能被引用的语料库（如四库全书、古籍丛书）
+
+将 PDF 文件拖拽到对应的上传区域。
+
+#### 3. 开始处理
+点击「开始匹配」按钮，系统将自动执行：
+1. **提取**: PDF 页面转换为图像
+2. **OCR**: 图像文字识别
+3. **索引**: 建立文本检索索引
+4. **匹配**: 执行引文匹配算法
+
+#### 4. 查看结果
+处理完成后，可在结果页面查看匹配结果：
+- 原文段落与匹配古籍的对照
+- 匹配相似度评分
+- 古籍来源定位（册/页/行）
+
+#### 5. 导出报告
+选择需要的格式导出报告，用于学术研究或进一步分析。
+
 ---
 
-## 📊 性能指标
+## 工作原理
 
-| 指标 | 表现 |
-|------|------|
-| 启动时间 | ~2 秒 |
-| 内存使用 | ~300 MB |
-| OCR 速度 | ~2 秒/页 |
-| 匹配速度 | ~100ms/文档 |
-| 动画帧率 | 60 FPS |
+### 处理流程详解
+
+```
+PDF 文档
+    │
+    ▼
+┌───────────────────────────────────────┐
+│  1. PDF 提取 (PyMuPDF)                │
+│     - 每页转为 300 DPI 图像            │
+│     - 自动检测页面方向                 │
+└───────────────────────────────────────┘
+    │
+    ▼
+┌───────────────────────────────────────┐
+│  2. 图像预处理                         │
+│     - 降噪 (OpenCV)                   │
+│     - 二值化 (自适应阈值)              │
+│     - 纠偏 (霍夫变换)                  │
+│     - 缩放至 OCR 最佳尺寸              │
+└───────────────────────────────────────┘
+    │
+    ▼
+┌───────────────────────────────────────┐
+│  3. OCR 识别                          │
+│     - PaddleOCR: 本地深度学习模型      │
+│     - Gemini: 云端多模态 AI           │
+│     - 并行处理 + 结果缓存              │
+└───────────────────────────────────────┘
+    │
+    ▼
+┌───────────────────────────────────────┐
+│  4. 文本规范化                         │
+│     - 繁简体转换                       │
+│     - 异体字统一                       │
+│     - 标点符号规范化                   │
+└───────────────────────────────────────┘
+    │
+    ▼
+┌───────────────────────────────────────┐
+│  5. 索引构建                          │
+│     - Whoosh 全文索引                 │
+│     - SimHash 指纹库                  │
+└───────────────────────────────────────┘
+    │
+    ▼
+┌───────────────────────────────────────┐
+│  6. 引文匹配                          │
+│     - 滑动窗口精确匹配                 │
+│     - SimHash 快速筛选                │
+│     - Whoosh 模糊检索                 │
+│     - 综合评分排序                     │
+└───────────────────────────────────────┘
+    │
+    ▼
+匹配结果报告
+```
+
+### 匹配算法说明
+
+**滑动窗口匹配**
+- 将原文按固定窗口大小切分
+- 在目标语料中逐位置比对
+- 计算字符级别的匹配率
+
+**SimHash 相似度**
+- 将文本转换为 64 位指纹
+- 通过汉明距离计算相似度
+- 适合快速筛选大规模语料
+
+**Whoosh 全文检索**
+- 基于 BM25 算法的相关性排序
+- 支持分词和模糊匹配
+- 容忍 OCR 识别错误
 
 ---
 
-## 🎯 状态
+## 注意事项
 
-| 组件 | 状态 | 版本 |
+### OCR 相关
+
+1. **图像质量影响识别率**
+   - 扫描件建议 300 DPI 以上
+   - 避免严重倾斜或模糊的图像
+   - 水印、印章可能干扰识别
+
+2. **PaddleOCR 图像尺寸限制**
+   - 单边最大 4000 像素
+   - 系统会自动缩放超大图像
+   - 缩放可能略微影响识别精度
+
+3. **Gemini OCR 需要 API Key**
+   - 在设置中配置 Google API Key
+   - 每月有免费额度限制
+   - 网络问题可能导致超时
+
+### 匹配相关
+
+4. **匹配阈值调节**
+   - 阈值过高：可能漏掉有效匹配
+   - 阈值过低：可能产生误匹配
+   - 建议从 0.6 开始调整
+
+5. **古籍版本差异**
+   - 不同版本的古籍文字可能有差异
+   - 抄本、刻本的异文需要人工复核
+   - 系统提供参考，最终判断需人工
+
+6. **处理时间估算**
+   - OCR: 约 2-3 秒/页
+   - 匹配: 取决于语料库大小
+   - 建议先用小样本测试
+
+### 数据安全
+
+7. **本地处理优先**
+   - PaddleOCR 完全本地运行
+   - 项目数据存储在本地 SQLite
+   - 仅 Gemini OCR 需要联网
+
+8. **备份建议**
+   - 重要项目请定期备份
+   - 项目文件位于用户目录下
+   - 导出报告作为额外备份
+
+---
+
+## 技术规格
+
+### 核心依赖
+
+| 组件 | 版本 | 用途 |
 |------|------|------|
-| Python | ✅ 就绪 | 3.13.3 |
-| PyQt6 | ✅ 就绪 | 6.10.2 |
-| PaddleOCR | ✅ 就绪 | 3.4+ |
-| UI v2 | ✅ 就绪 | 2.0.0 |
-| 核心功能 | ✅ 就绪 | 稳定 |
-| 测试覆盖 | ✅ 良好 | 95% |
+| Python | 3.9+ | 运行环境 |
+| PyQt6 | 6.5+ | 图形界面 |
+| PaddleOCR | 2.7+ | 本地 OCR |
+| PaddlePaddle | 2.5+ | 深度学习框架 |
+| Whoosh | 2.7+ | 全文检索 |
+| SimHash | 2.1+ | 文本指纹 |
+| PyMuPDF | 1.23+ | PDF 处理 |
+| OpenCV | 4.8+ | 图像处理 |
 
-**当前版本**: v2.0.0 Japanese-Swiss Design
-**发布日期**: 2026-02-05
-**状态**: ✅ 生产就绪
+### 性能指标
+
+| 指标 | 典型值 |
+|------|--------|
+| 启动时间 | 2-3 秒 |
+| 内存占用 | 300-500 MB |
+| OCR 速度 | 2-3 秒/页 |
+| 匹配速度 | 100-500 ms/文档 |
 
 ---
 
-## 📚 文档
+## 常见问题
 
-### 用户文档
-- [快速开始](docs/QUICK_START.md) - 启动和基本使用
-- [用户手册](docs/USER_GUIDE.md) - 完整功能说明
-- [完整安装指南](docs/COMPLETE_SETUP_GUIDE.md) - 安装和问题排查
+### Q: 启动时闪退或无反应？
 
-### 开发者文档
-- [开发者指南](docs/DEVELOPER_GUIDE.md) - 架构和开发流程
+**A**: 检查 Python 环境和依赖：
+```bash
+python3 -c "from PyQt6.QtWidgets import QApplication; print('PyQt6 OK')"
+python3 -c "from paddleocr import PaddleOCR; print('PaddleOCR OK')"
+```
+如有报错，重新安装对应依赖。
+
+### Q: OCR 识别率很低？
+
+**A**: 可能原因：
+1. 图像质量差 → 使用更高分辨率扫描件
+2. 版面复杂 → 尝试切换到 Gemini 引擎
+3. 字体特殊 → 启用图像预处理选项
+
+### Q: 匹配结果为空？
+
+**A**: 检查：
+1. OCR 是否成功（查看 OCR 输出目录）
+2. 索引是否建立（查看索引目录）
+3. 匹配阈值是否过高（尝试降低到 0.5）
+
+### Q: 处理速度很慢？
+
+**A**: 优化建议：
+1. 启用 OCR 缓存（默认开启）
+2. 减少并行进程数（如内存不足）
+3. 先处理小批量测试
+
+### Q: 如何使用 Gemini OCR？
+
+**A**:
+1. 获取 Google API Key（[申请地址](https://makersuite.google.com/app/apikey)）
+2. 在设置中填入 API Key
+3. 切换 OCR 引擎为 Gemini
+
+---
+
+## 开发者文档
+
+### 项目结构
+
+```
+yindian/
+├── main.py                 # 应用入口
+├── core/                   # 核心处理模块
+│   ├── pipeline.py         # 处理流水线
+│   ├── ocr_engine.py       # OCR 引擎封装
+│   ├── parallel_ocr.py     # 并行 OCR
+│   ├── matcher.py          # 匹配算法
+│   ├── whoosh_index.py     # Whoosh 索引
+│   └── simhash_index.py    # SimHash 索引
+├── ui/                     # PyQt6 界面
+│   ├── main_window.py      # 主窗口
+│   ├── design/             # 设计系统
+│   ├── views/              # 页面视图
+│   ├── widgets/            # UI 组件
+│   └── dialogs/            # 对话框
+├── models/                 # 数据模型
+├── export/                 # 报告导出
+├── docs/                   # 详细文档
+├── tests/                  # 测试套件
+└── scripts/                # 构建脚本
+```
+
+### 相关文档
+
+- [开发者指南](docs/DEVELOPER_GUIDE.md) - 代码架构详解
 - [设计系统](docs/DESIGN_SYSTEM.md) - UI 设计规范
+- [完整安装指南](docs/COMPLETE_SETUP_GUIDE.md) - 环境配置
 - [更新日志](docs/CHANGELOG.md) - 版本历史
 
-### 其他
-- [测试清单](docs/TESTING_CHECKLIST.md) - 测试标准
-- [项目状态](docs/PROJECT_STATUS.md) - 完成情况
-- [文档索引](docs/README.md) - 完整文档列表
+### 运行测试
+
+```bash
+# 单元测试
+python -m pytest tests/
+
+# 集成测试
+python -m pytest tests/integration/
+
+# 覆盖率报告
+python -m pytest --cov=core tests/
+```
 
 ---
 
-## 🐛 故障排除
-
-### 常见问题
-
-**双击闪退？**
-```bash
-# 查看启动日志
-cat /tmp/yindian_v2_startup.log
-```
-
-**缺少模块？**
-```bash
-# 重新安装依赖
-python3 -m pip install -r requirements.txt --break-system-packages
-```
-
-**OCR 识别失败？**
-```bash
-# 检查 PaddleOCR
-python3 -c "from paddleocr import PaddleOCR; print('✓ OK')"
-```
-
-**匹配结果为 0？**
-- 查看 [完整安装指南](docs/COMPLETE_SETUP_GUIDE.md) 第三章
-- 检查日志: `cat logs/app.log`
-
-更多问题请查阅 **[完整安装指南](docs/COMPLETE_SETUP_GUIDE.md)** 第七章。
-
----
-
-## 🔮 未来规划
-
-### v2.1 (计划中)
-- 搜索功能增强
-- 结果预览优化
-- 性能优化
-- 错误处理改进
-
-### v3.0 (愿景)
-- 多语言支持
-- 云端同步
-- 协作功能
-- 移动端应用
-
----
-
-## 📝 许可证
+## 许可证
 
 本项目仅供学术研究和教育用途。
 
 ---
 
-## 🙏 致谢
+## 致谢
 
-- **PaddleOCR** - OCR 识别引擎
-- **PyQt6** - GUI 框架
-- **Whoosh** - 全文检索
-- **日本极简主义** + **瑞士设计原则** - 设计灵感
+- [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) - 优秀的开源 OCR 引擎
+- [PyQt6](https://www.riverbankcomputing.com/software/pyqt/) - 跨平台 GUI 框架
+- [Whoosh](https://whoosh.readthedocs.io/) - 纯 Python 全文检索库
 
 ---
 
-**引典 v2.0** - 专注于古籍文献智能分析
+<p align="center">
+  <b>引典</b> - 让古籍研究更高效
+</p>

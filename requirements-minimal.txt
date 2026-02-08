@@ -1,0 +1,86 @@
+# 引典 - 最小运行时依赖
+# Minimal Runtime Dependencies for Yindian
+#
+# 安装命令: pip install -r requirements-minimal.txt
+#
+# 此文件仅包含运行软件所需的最小依赖集
+# 不包含开发、测试和可选功能的依赖
+
+# ========================================
+# 核心功能 - Core Functionality
+# ========================================
+
+# GUI框架 - User Interface
+PyQt6>=6.5.0                # Qt6 GUI框架
+
+# PDF处理 - PDF Processing
+PyMuPDF>=1.23.0             # PDF文档解析和渲染 (fitz)
+
+# OCR引擎 - OCR Engine
+paddleocr>=2.7.0            # PaddlePaddle OCR引擎
+paddlepaddle>=2.5.0         # PaddleOCR的深度学习后端
+# 注意: paddlepaddle会自动安装numpy等依赖
+
+# ========================================
+# 索引和匹配 - Indexing & Matching
+# ========================================
+
+Whoosh>=2.7.4               # 全文搜索索引引擎
+simhash>=2.1.2              # SimHash相似度计算
+
+# ========================================
+# 导出功能 - Export Functions
+# ========================================
+
+openpyxl>=3.1.0             # Excel (.xlsx) 导出
+python-docx>=1.0.0          # Word (.docx) 导出
+Jinja2>=3.1.0               # 模板引擎 (报告生成)
+
+# ========================================
+# 工具库 - Utilities
+# ========================================
+
+Pillow>=10.0.0              # 图像处理 (PIL)
+psutil>=5.9.0               # 系统资源监控 (内存使用)
+
+# ========================================
+# 可选依赖 - Optional Dependencies
+# ========================================
+# 以下依赖是可选的，取消注释以启用对应功能
+
+# --- PDF报告导出 (需要系统依赖) ---
+# weasyprint>=60.0          # HTML转PDF (需要: GTK+, Pango, Cairo)
+#                           # macOS: brew install pango cairo libffi
+#                           # Ubuntu: apt install libpango-1.0-0 libcairo2
+
+# --- 图像预处理增强 ---
+# opencv-python>=4.8.0      # OpenCV图像预处理 (提升OCR准确率)
+#                           # 注意: 体积较大 (~50MB)
+
+# --- Gemini API OCR ---
+# google-genai>=0.3.0       # Google Gemini API (云端OCR备选)
+#                           # 需要配置API密钥
+
+# ========================================
+# 依赖说明 Notes
+# ========================================
+#
+# 1. paddlepaddle 版本选择:
+#    - CPU版: paddlepaddle>=2.5.0 (默认)
+#    - GPU版: paddlepaddle-gpu>=2.5.0 (需要CUDA)
+#
+# 2. 平台特定注意事项:
+#    - macOS ARM (M1/M2): paddlepaddle可能需要特殊安装
+#      pip install paddlepaddle -f https://www.paddlepaddle.org.cn/whl/mac/cpu/stable.html
+#
+#    - Windows: 确保安装 Visual C++ Redistributable
+#
+# 3. 体积优化:
+#    - 完整安装约需 1-2 GB (主要是paddlepaddle)
+#    - 使用 --no-cache-dir 可减少磁盘占用
+#
+# 4. 虚拟环境推荐:
+#    python -m venv venv
+#    source venv/bin/activate  # Linux/macOS
+#    venv\Scripts\activate     # Windows
+#    pip install -r requirements-minimal.txt

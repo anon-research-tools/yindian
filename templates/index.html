@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>引典 - 古籍引文匹配系統</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 頂部導航 -->
+        <nav class="top-nav">
+            <div class="logo-group">
+                <div class="logo-mark">
+                    <span class="logo-text">引</span>
+                </div>
+                <span class="brand-name">引典</span>
+            </div>
+            <div class="nav-right">
+                <button class="settings-btn" id="settingsBtn">
+                    <i data-lucide="settings" class="settings-icon"></i>
+                    <span>設置</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- 主要內容區 -->
+        <main class="main-content">
+            <!-- 首頁視圖 -->
+            <div id="homeView" class="view active">
+                <!-- Hero 區域 -->
+                <div class="hero">
+                    <h1 class="hero-title">古籍引文自動匹配</h1>
+                    <p class="hero-subtitle">上傳 PDF 文件，一鍵開始智能匹配分析</p>
+                </div>
+
+                <!-- 上傳區域 -->
+                <div class="upload-area">
+                    <div class="upload-zone" id="sourceZone" data-type="source">
+                        <div class="icon-wrap">
+                            <i data-lucide="book-open" class="zone-icon"></i>
+                        </div>
+                        <div class="text-group">
+                            <span class="zone-label">原書 PDF</span>
+                            <span class="zone-hint">拖放文件到此處或點擊上傳</span>
+                        </div>
+                        <input type="file" class="file-input" accept=".pdf" multiple>
+                        <div class="file-list" id="sourceFileList"></div>
+                    </div>
+
+                    <div class="upload-zone" id="targetZone" data-type="target">
+                        <div class="icon-wrap">
+                            <i data-lucide="library" class="zone-icon"></i>
+                        </div>
+                        <div class="text-group">
+                            <span class="zone-label">古籍庫 PDF</span>
+                            <span class="zone-hint">拖放文件到此處或點擊上傳</span>
+                        </div>
+                        <input type="file" class="file-input" accept=".pdf" multiple>
+                        <div class="file-list" id="targetFileList"></div>
+                    </div>
+                </div>
+
+                <!-- 操作區域 -->
+                <div class="action-section">
+                    <button class="start-button" id="startBtn" disabled>
+                        <i data-lucide="play" class="start-icon"></i>
+                        <span>開始處理</span>
+                    </button>
+                    <p class="hint-text">支持批量上傳 · 自動 OCR 識別 · 智能引文匹配</p>
+                </div>
+            </div>
+
+            <!-- 處理中視圖 -->
+            <div id="processingView" class="view">
+                <div class="processing-container">
+                    <div class="processing-header">
+                        <h2>正在處理...</h2>
+                        <button class="cancel-btn" id="cancelBtn">
+                            <i data-lucide="x" class="cancel-icon"></i>
+                            <span>取消</span>
+                        </button>
+                    </div>
+
+                    <div class="progress-section">
+                        <div class="stage-info">
+                            <span class="stage-name" id="stageName">準備中</span>
+                            <span class="stage-progress" id="stageProgress">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <p class="progress-message" id="progressMessage">等待開始...</p>
+                    </div>
+
+                    <div class="live-matches">
+                        <h3>實時匹配結果</h3>
+                        <div class="matches-list" id="liveMatchesList">
+                            <p class="no-matches">等待匹配結果...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 結果視圖 -->
+            <div id="resultsView" class="view">
+                <div class="results-container">
+                    <div class="results-header">
+                        <h2>匹配結果</h2>
+                        <div class="results-actions">
+                            <button class="action-btn" id="viewReportBtn">
+                                <i data-lucide="file-text"></i>
+                                <span>查看報告</span>
+                            </button>
+                            <button class="action-btn secondary" id="newTaskBtn">
+                                <i data-lucide="plus"></i>
+                                <span>新任務</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="results-stats" id="resultsStats">
+                        <!-- 統計信息將由 JS 填充 -->
+                    </div>
+
+                    <div class="results-list" id="resultsList">
+                        <!-- 結果列表將由 JS 填充 -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 設置對話框 -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>設置</h3>
+                <button class="close-btn" id="closeSettingsBtn">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-group">
+                    <label>OCR 引擎</label>
+                    <select id="ocrEngine">
+                        <option value="paddle">PaddleOCR (本地)</option>
+                        <option value="gemini">Gemini (雲端)</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <label>並行進程數</label>
+                    <input type="number" id="ocrWorkers" value="2" min="1" max="8">
+                </div>
+                <div class="setting-group">
+                    <label>匹配閾值</label>
+                    <input type="range" id="matchThreshold" min="0.3" max="0.9" step="0.1" value="0.6">
+                    <span id="thresholdValue">0.6</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="save-btn" id="saveSettingsBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

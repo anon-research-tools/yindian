@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", monospace;
+            font-size: 12px;
+            line-height: 1.4;
+            color: #333;
+            padding: 10px;
+        }
+        .header {
+            border-bottom: 2px solid #333;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+        h1 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .meta {
+            font-size: 10px;
+            color: #666;
+        }
+        .summary {
+            background: #f5f5f5;
+            padding: 8px;
+            margin-bottom: 10px;
+            font-size: 11px;
+        }
+        .summary span {
+            margin-right: 15px;
+        }
+        .summary .label { color: #666; }
+        .summary .value { font-weight: 600; }
+        .summary .high { color: #16a34a; }
+        .summary .medium { color: #d97706; }
+        .summary .low { color: #6b7280; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 6px 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #f0f0f0;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        tr:nth-child(even) { background: #fafafa; }
+        tr:hover { background: #f5f5f5; }
+        .conf-high { color: #16a34a; font-weight: 600; }
+        .conf-medium { color: #d97706; font-weight: 600; }
+        .conf-low { color: #6b7280; }
+        .page-col {
+            white-space: nowrap;
+            text-align: center;
+            width: 60px;
+        }
+        .conf-col {
+            white-space: nowrap;
+            text-align: center;
+            width: 50px;
+        }
+        .text-col {
+            max-width: 400px;
+            word-break: break-all;
+        }
+        .text-preview {
+            max-height: 60px;
+            overflow: hidden;
+            position: relative;
+        }
+        .footer {
+            margin-top: 15px;
+            padding-top: 8px;
+            border-top: 1px solid #ddd;
+            font-size: 10px;
+            color: #666;
+            text-align: center;
+        }
+        @media print {
+            body { font-size: 10px; }
+            th, td { padding: 4px 6px; }
+            .text-preview { max-height: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ title }}</h1>
+        <p class="meta">{{ generated_at }}</p>
+    </div>
+
+    <div class="summary">
+        <span><span class="label">总计:</span> <span class="value">{{ total_matches }}</span></span>
+        <span><span class="label">高:</span> <span class="value high">{{ high_count }}</span></span>
+        <span><span class="label">中:</span> <span class="value medium">{{ medium_count }}</span></span>
+        <span><span class="label">低:</span> <span class="value low">{{ low_count }}</span></span>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th class="conf-col">置信度</th>
+                <th class="page-col">原书页</th>
+                <th class="page-col">古籍页</th>
+                <th class="text-col">原书文本</th>
+                <th class="text-col">古籍文本</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for match in matches %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td class="conf-col conf-{{ match.confidence_class }}">{{ "%.0f"|format(match.confidence * 100) }}%</td>
+                <td class="page-col">{{ match.source_page }}</td>
+                <td class="page-col">{{ match.target_page }}</td>
+                <td class="text-col"><div class="text-preview">{{ match.source_text[:200] }}{% if match.source_text|length > 200 %}...{% endif %}</div></td>
+                <td class="text-col"><div class="text-preview">{{ match.target_text[:200] }}{% if match.target_text|length > 200 %}...{% endif %}</div></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        引典 - 古籍引文匹配系统 | {{ generated_at }}
+    </div>
+</body>
+</html>

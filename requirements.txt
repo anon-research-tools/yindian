@@ -1,0 +1,81 @@
+# 引典 - 古籍引文匹配软件 完整依赖列表
+# Full Dependencies for Yindian
+#
+# 安装命令: pip install -r requirements.txt
+#
+# 包含所有功能的完整依赖，包括可选功能和开发工具
+# 如需最小安装，请使用 requirements-minimal.txt
+
+# ========================================
+# === 核心依赖 - Core Dependencies ===
+# ========================================
+
+# GUI框架
+PyQt6>=6.5.0                # Qt6 GUI框架
+
+# PDF处理
+PyMuPDF>=1.23.0             # PDF文档解析和渲染 (fitz)
+
+# OCR引擎
+paddleocr>=2.7.0            # PaddlePaddle OCR引擎
+paddlepaddle>=2.5.0         # PaddleOCR深度学习后端
+
+# 索引和匹配
+Whoosh>=2.7.4               # 全文搜索索引
+simhash>=2.1.2              # SimHash相似度
+
+# 导出功能
+openpyxl>=3.1.0             # Excel导出
+python-docx>=1.0.0          # Word导出
+Jinja2>=3.1.0               # 模板引擎
+
+# 工具
+Pillow>=10.0.0              # 图像处理
+psutil>=5.9.0               # 系统监控
+
+# ========================================
+# === 可选依赖 - Optional Dependencies ===
+# ========================================
+
+# PDF报告导出 (需要系统依赖)
+weasyprint>=60.0            # HTML转PDF
+# 系统依赖:
+#   macOS: brew install pango cairo libffi
+#   Ubuntu: apt install libpango-1.0-0 libcairo2
+
+# 图像预处理增强
+opencv-python>=4.8.0        # OpenCV图像预处理
+
+# Gemini API OCR (备选)
+google-genai>=0.3.0         # Gemini OCR引擎（需要API密钥）
+
+# ========================================
+# === 开发依赖 - Development Dependencies ===
+# ========================================
+
+# 测试框架
+pytest>=7.0.0               # 测试框架
+pytest-qt>=4.2.0            # Qt GUI测试
+pytest-cov>=4.0.0           # 测试覆盖率
+
+# 代码质量
+mypy>=1.0.0                 # 类型检查
+flake8>=6.0.0               # 代码风格检查
+black>=23.0.0               # 代码格式化
+isort>=5.12.0               # import排序
+
+# 打包工具
+pyinstaller>=6.0.0          # 应用打包
+
+# ========================================
+# === 依赖说明 Notes ===
+# ========================================
+#
+# 最小安装 (仅核心功能):
+#   pip install -r requirements-minimal.txt
+#
+# 完整安装 (所有功能):
+#   pip install -r requirements.txt
+#
+# 仅安装开发依赖:
+#   pip install pytest pytest-qt mypy flake8

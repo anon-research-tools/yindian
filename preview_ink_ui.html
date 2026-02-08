@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>引典 - 東方雅韻 UI 预览</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            /* 东方雅韻色彩系统 */
+            --paper-white: #F7F4ED;
+            --paper-cream: #FAF8F3;
+            --paper-old: #EDE8DD;
+            --ink-black: #1A1A1A;
+            --ink-light: #4A4A4A;
+            --ink-muted: #8A8A8A;
+            --cinnabar: #C73E1D;
+            --cinnabar-light: #E85D3C;
+            --cinnabar-pale: #FDF2EF;
+            --bamboo: #7CB9A8;
+            --bamboo-pale: #E8F5F1;
+            --indigo: #4A6741;
+            --gold: #C9A961;
+            --border-default: rgba(0, 0, 0, 0.08);
+            --border-strong: rgba(0, 0, 0, 0.15);
+        }
+        
+        body {
+            font-family: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+            background-color: var(--paper-white);
+            color: var(--ink-black);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* 宣纸纹理背景 */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(ellipse at top left, rgba(199, 62, 29, 0.02) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, rgba(124, 185, 168, 0.03) 0%, transparent 50%);
+        }
+        
+        /* ========== 左侧导航栏 ========== */
+        .sidebar {
+            width: 80px;
+            background: linear-gradient(180deg, #1A1A1A 0%, #242220 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 0;
+            flex-shrink: 0;
+        }
+        
+        .logo {
+            width: 44px;
+            height: 44px;
+            background: var(--cinnabar);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            font-family: 'KaiTi', 'STKaiti', serif;
+        }
+        
+        .brand {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 600;
+            margin-bottom: 32px;
+            letter-spacing: 0.1em;
+        }
+        
+        .nav-items {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            width: 100%;
+            align-items: center;
+        }
+        
+        .nav-item {
+            width: 64px;
+            height: 72px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+        
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .nav-item.active {
+            background: transparent;
+        }
+        
+        .nav-item .icon {
+            font-size: 22px;
+            color: #8A8A8A;
+            transition: color 0.2s ease;
+        }
+        
+        .nav-item.active .icon {
+            color: var(--cinnabar);
+        }
+        
+        .nav-item:hover .icon {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .nav-item .label {
+            font-size: 10px;
+            color: #8A8A8A;
+            font-weight: 500;
+            transition: color 0.2s ease;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+        }
+        
+        .nav-item.active .label {
+            color: var(--cinnabar);
+            font-weight: 600;
+        }
+        
+        .nav-item:hover .label {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .nav-item.help {
+            margin-top: auto;
+        }
+        
+        .nav-item.help .icon {
+            color: #3B82F6;
+        }
+        
+        /* ========== 主内容区 ========== */
+        .main-content {
+            flex: 1;
+            padding: 36px 48px 24px;
+            display: flex;
+            flex-direction: column;
+            max-width: calc(100% - 80px);
+        }
+        
+        /* 标题区 */
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+        
+        .header h1 {
+            font-size: 36px;
+            font-weight: 600;
+            color: var(--ink-black);
+            margin-bottom: 8px;
+            letter-spacing: 0.05em;
+            font-family: 'KaiTi', 'STKaiti', 'Noto Serif SC', serif;
+        }
+        
+        .header .subtitle {
+            font-size: 14px;
+            color: var(--ink-muted);
+            letter-spacing: 0.1em;
+        }
+        
+        /* 卡片区域 */
+        .cards-container {
+            display: flex;
+            gap: 32px;
+            margin-bottom: 32px;
+            flex: 1;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .upload-card {
+            flex: 1;
+            max-width: 480px;
+            background: var(--paper-cream);
+            border: 1px solid var(--border-default);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .upload-card:hover {
+            border-color: rgba(199, 62, 29, 0.3);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+        }
+        
+        .card-header {
+            height: 64px;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-default);
+        }
+        
+        .card-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        
+        .card-dot.source { background: var(--cinnabar); }
+        .card-dot.target { background: var(--indigo); }
+        
+        .card-icon {
+            font-size: 18px;
+        }
+        
+        .card-title-group {
+            flex: 1;
+        }
+        
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--ink-black);
+            margin-bottom: 2px;
+        }
+        
+        .card-subtitle {
+            font-size: 12px;
+            color: var(--ink-muted);
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+        }
+        
+        .card-count {
+            width: 28px;
+            height: 28px;
+            border-radius: 14px;
+            background: var(--paper-old);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--ink-muted);
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        .card-count.has-files {
+            background: var(--cinnabar);
+            color: white;
+        }
+        
+        .drop-zone {
+            height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            background: linear-gradient(180deg, var(--paper-white) 0%, rgba(247, 244, 237, 0.5) 100%);
+            border: 2px dashed var(--border-default);
+            border-radius: 0 0 16px 16px;
+            margin: -1px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .upload-card:hover .drop-zone {
+            border-color: rgba(199, 62, 29, 0.2);
+        }
+        
+        .drop-pattern {
+            font-size: 48px;
+            color: var(--border-strong);
+            opacity: 0.5;
+            font-family: Georgia, serif;
+        }
+        
+        .drop-hint {
+            font-size: 15px;
+            color: var(--ink-light);
+            font-weight: 500;
+        }
+        
+        .drop-subhint {
+            font-size: 12px;
+            color: var(--ink-muted);
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+        }
+        
+        /* 操作区 */
+        .action-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 16px;
+        }
+        
+        .btn {
+            height: 48px;
+            padding: 0 32px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            font-family: 'Noto Serif SC', 'PingFang SC', sans-serif;
+            letter-spacing: 0.05em;
+        }
+        
+        .btn-primary {
+            background: var(--cinnabar);
+            color: white;
+            min-width: 200px;
+        }
+        
+        .btn-primary:hover {
+            background: var(--cinnabar-light);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(199, 62, 29, 0.3);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: var(--ink-light);
+            border: 1px solid var(--border-default);
+            min-width: 140px;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(0, 0, 0, 0.02);
+            border-color: var(--border-strong);
+        }
+        
+        .status-text {
+            font-size: 13px;
+            color: var(--ink-muted);
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+        }
+        
+        /* 进度区域 */
+        .progress-area {
+            background: var(--paper-cream);
+            border: 1px solid var(--border-default);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .progress-area.hidden {
+            display: none;
+        }
+        
+        .steps {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .step-dot {
+            font-size: 10px;
+            color: var(--ink-muted);
+        }
+        
+        .step-dot.active {
+            color: var(--cinnabar);
+        }
+        
+        .step-dot.completed {
+            color: var(--bamboo);
+        }
+        
+        .step-label {
+            font-size: 12px;
+            color: var(--ink-muted);
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+        }
+        
+        .step-label.active {
+            color: var(--ink-black);
+            font-weight: 600;
+        }
+        
+        .step-label.completed {
+            color: var(--bamboo);
+        }
+        
+        .step-line {
+            flex: 1;
+            height: 2px;
+            background: var(--border-default);
+            max-width: 60px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: var(--border-default);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--cinnabar);
+            border-radius: 4px;
+            width: 35%;
+            transition: width 0.3s ease;
+        }
+        
+        .progress-text {
+            text-align: center;
+            font-size: 13px;
+            color: var(--ink-light);
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+        }
+        
+        /* 底部 */
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-default);
+        }
+        
+        .footer-hint {
+            font-size: 12px;
+            color: var(--ink-muted);
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+        }
+        
+        .version {
+            font-size: 12px;
+            color: var(--ink-muted);
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        /* 设计说明 */
+        .design-notes {
+            position: fixed;
+            right: 24px;
+            top: 24px;
+            width: 280px;
+            background: white;
+            border: 1px solid var(--border-default);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .design-notes h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--ink-black);
+            font-family: 'KaiTi', 'STKaiti', serif;
+            letter-spacing: 0.1em;
+        }
+        
+        .color-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .color-swatch {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--border-default);
+        }
+        
+        .color-info {
+            flex: 1;
+        }
+        
+        .color-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink-black);
+            margin-bottom: 2px;
+        }
+        
+        .color-value {
+            font-size: 11px;
+            color: var(--ink-muted);
+            font-family: 'SF Mono', monospace;
+        }
+        
+        @media (max-width: 1200px) {
+            .design-notes {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 左侧导航栏 -->
+        <nav class="sidebar">
+            <div class="logo">引</div>
+            <div class="brand">引典</div>
+            
+            <div class="nav-items">
+                <a href="#" class="nav-item active">
+                    <span class="icon">◈</span>
+                    <span class="label">首页</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="icon">◉</span>
+                    <span class="label">历史</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="icon">◐</span>
+                    <span class="label">设置</span>
+                </a>
+                <a href="#" class="nav-item help">
+                    <span class="icon">?</span>
+                    <span class="label">帮助</span>
+                </a>
+            </div>
+        </nav>
+        
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 标题 -->
+            <header class="header">
+                <h1>引典 · 引文智能匹配</h1>
+                <p class="subtitle">古籍文献 · 智能比对 · 精准溯源</p>
+            </header>
+            
+            <!-- 上传卡片 -->
+            <div class="cards-container">
+                <!-- 原书卡片 -->
+                <div class="upload-card">
+                    <div class="card-header">
+                        <div class="card-dot source"></div>
+                        <span class="card-icon">📖</span>
+                        <div class="card-title-group">
+                            <div class="card-title">原书文献</div>
+                            <div class="card-subtitle">待比对的古籍原文</div>
+                        </div>
+                        <div class="card-count">0</div>
+                    </div>
+                    <div class="drop-zone">
+                        <div class="drop-pattern">❧</div>
+                        <div class="drop-hint">点击或拖放 PDF 文件</div>
+                        <div class="drop-subhint">支持批量上传</div>
+                    </div>
+                </div>
+                
+                <!-- 古籍库卡片 -->
+                <div class="upload-card">
+                    <div class="card-header">
+                        <div class="card-dot target"></div>
+                        <span class="card-icon">📚</span>
+                        <div class="card-title-group">
+                            <div class="card-title">古籍库</div>
+                            <div class="card-subtitle">参考文献库</div>
+                        </div>
+                        <div class="card-count">0</div>
+                    </div>
+                    <div class="drop-zone">
+                        <div class="drop-pattern">❧</div>
+                        <div class="drop-hint">点击或拖放 PDF 文件</div>
+                        <div class="drop-subhint">支持批量上传</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 操作区 -->
+            <div class="action-area">
+                <div class="btn-group">
+                    <button class="btn btn-primary">开始匹配</button>
+                    <button class="btn btn-secondary" style="display: none;">停止处理</button>
+                </div>
+                <p class="status-text">准备就绪</p>
+            </div>
+            
+            <!-- 进度区域 -->
+            <div class="progress-area">
+                <div class="steps">
+                    <div class="step">
+                        <span class="step-dot completed">●</span>
+                        <span class="step-label completed">提取</span>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step">
+                        <span class="step-dot active">●</span>
+                        <span class="step-label active">识别</span>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step">
+                        <span class="step-dot">●</span>
+                        <span class="step-label">索引</span>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step">
+                        <span class="step-dot">●</span>
+                        <span class="step-label">匹配</span>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <div class="progress-text">OCR识别: 35% (14/40)</div>
+            </div>
+            
+            <!-- 底部 -->
+            <footer class="footer">
+                <span class="footer-hint">支持 PDF 格式 · 自动 OCR 识别 · 智能文本匹配</span>
+                <span class="version">v2.0</span>
+            </footer>
+        </main>
+    </div>
+    
+    <!-- 设计说明 -->
+    <div class="design-notes">
+        <h3>東方雅韻 设计系统</h3>
+        
+        <div class="color-item">
+            <div class="color-swatch" style="background: #F7F4ED;"></div>
+            <div class="color-info">
+                <div class="color-name">宣纸白</div>
+                <div class="color-value">#F7F4ED · 主背景</div>
+            </div>
+        </div>
+        
+        <div class="color-item">
+            <div class="color-swatch" style="background: #C73E1D;"></div>
+            <div class="color-info">
+                <div class="color-name">朱砂红</div>
+                <div class="color-value">#C73E1D · 主强调</div>
+            </div>
+        </div>
+        
+        <div class="color-item">
+            <div class="color-swatch" style="background: #7CB9A8;"></div>
+            <div class="color-info">
+                <div class="color-name">竹青</div>
+                <div class="color-value">#7CB9A8 · 成功状态</div>
+            </div>
+        </div>
+        
+        <div class="color-item">
+            <div class="color-swatch" style="background: #4A6741;"></div>
+            <div class="color-info">
+                <div class="color-name">靛青</div>
+                <div class="color-value">#4A6741 · 古籍库</div>
+            </div>
+        </div>
+        
+        <div class="color-item">
+            <div class="color-swatch" style="background: #1A1A1A;"></div>
+            <div class="color-info">
+                <div class="color-name">墨色</div>
+                <div class="color-value">#1A1A1A · 主文字</div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-default);">
+            <p style="font-size: 11px; color: var(--ink-muted); line-height: 1.6;">
+                字体：霞鹜文楷（标题）+ 思源宋体（正文）<br>
+                圆角：16px（卡片）/ 10px（按钮）<br>
+                阴影：柔和扩散，营造层次感
+            </p>
+        </div>
+    </div>
+</body>
+</html>

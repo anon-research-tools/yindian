@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        body {
+            font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            line-height: 2;
+            color: #1a1a1a;
+            background: #fff;
+        }
+        .title-block {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid #ccc;
+        }
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            letter-spacing: 0.1em;
+        }
+        .subtitle {
+            font-size: 14px;
+            color: #666;
+        }
+        .abstract {
+            background: #f9f9f9;
+            padding: 20px 25px;
+            margin: 30px 0;
+            border-left: 3px solid #8b0000;
+            font-size: 14px;
+        }
+        .abstract-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 40px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 30px 0 15px 0;
+        }
+        .statistics-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+        .statistics-table th,
+        .statistics-table td {
+            border: 1px solid #ddd;
+            padding: 12px 15px;
+            text-align: center;
+        }
+        .statistics-table th {
+            background: #f5f5f5;
+            font-weight: 600;
+        }
+        .match-entry {
+            margin: 25px 0;
+            padding: 20px;
+            background: #fafafa;
+            border: 1px solid #e5e5e5;
+        }
+        .match-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #ccc;
+        }
+        .match-id {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .match-meta {
+            font-size: 12px;
+            color: #666;
+        }
+        .citation-block {
+            margin: 15px 0;
+            padding: 15px 20px;
+            background: white;
+            border-left: 3px solid #8b0000;
+        }
+        .citation-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .citation-text {
+            font-size: 14px;
+            text-indent: 2em;
+        }
+        .footnote-ref {
+            font-size: 10px;
+            vertical-align: super;
+            color: #8b0000;
+            text-decoration: none;
+        }
+        .footnote-ref:hover {
+            text-decoration: underline;
+        }
+        .confidence-indicator {
+            display: inline-block;
+            padding: 2px 8px;
+            font-size: 11px;
+            border-radius: 3px;
+        }
+        .confidence-indicator.high {
+            background: #d4edda;
+            color: #155724;
+        }
+        .confidence-indicator.medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .confidence-indicator.low {
+            background: #e9ecef;
+            color: #495057;
+        }
+        .footnotes {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #ccc;
+            font-size: 12px;
+        }
+        .footnotes h3 {
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        .footnote-item {
+            margin: 8px 0;
+            padding-left: 20px;
+            text-indent: -20px;
+        }
+        .footnote-number {
+            color: #8b0000;
+            font-weight: 600;
+        }
+        .appendix {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ccc;
+        }
+        .page-break {
+            page-break-before: always;
+        }
+        @media print {
+            body {
+                padding: 0;
+                font-size: 12px;
+            }
+            .match-entry {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            .citation-block {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="title-block">
+        <h1>{{ title }}</h1>
+        <p class="subtitle">古籍引文匹配分析报告</p>
+        <p class="subtitle">{{ generated_at }}</p>
+    </div>
+
+    <div class="abstract">
+        <div class="abstract-title">摘要</div>
+        <p>本报告通过自动化文本匹配技术，对原书文本与古籍语料进行比对分析。
+        共发现 <strong>{{ total_matches }}</strong> 处文本匹配，其中高置信度匹配 <strong>{{ high_count }}</strong> 处，
+        中置信度匹配 <strong>{{ medium_count }}</strong> 处，低置信度匹配 <strong>{{ low_count }}</strong> 处。
+        以下为详细匹配结果及引文出处。</p>
+    </div>
+
+    <h2>一、统计概览</h2>
+    <table class="statistics-table">
+        <thead>
+            <tr>
+                <th>匹配类别</th>
+                <th>数量</th>
+                <th>占比</th>
+                <th>置信度范围</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>高置信度匹配</td>
+                <td>{{ high_count }}</td>
+                <td>{{ "%.1f"|format(high_count / total_matches * 100 if total_matches > 0 else 0) }}%</td>
+                <td>90% - 100%</td>
+            </tr>
+            <tr>
+                <td>中置信度匹配</td>
+                <td>{{ medium_count }}</td>
+                <td>{{ "%.1f"|format(medium_count / total_matches * 100 if total_matches > 0 else 0) }}%</td>
+                <td>60% - 90%</td>
+            </tr>
+            <tr>
+                <td>低置信度匹配</td>
+                <td>{{ low_count }}</td>
+                <td>{{ "%.1f"|format(low_count / total_matches * 100 if total_matches > 0 else 0) }}%</td>
+                <td>0% - 60%</td>
+            </tr>
+            <tr>
+                <td><strong>合计</strong></td>
+                <td><strong>{{ total_matches }}</strong></td>
+                <td><strong>100%</strong></td>
+                <td>-</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>二、匹配详录</h2>
+
+    {% for match in matches %}
+    <div class="match-entry">
+        <div class="match-header">
+            <span class="match-id">匹配 {{ loop.index }}</span>
+            <span class="match-meta">
+                <span class="confidence-indicator {{ match.confidence_class }}">
+                    置信度: {{ "%.1f"|format(match.confidence * 100) }}%
+                </span>
+            </span>
+        </div>
+
+        <div class="citation-block">
+            <div class="citation-label">原书引文 (第{{ match.source_page }}页)</div>
+            <div class="citation-text">{{ match.source_text }}<a href="#fn-{{ loop.index }}" class="footnote-ref">[{{ loop.index }}]</a></div>
+        </div>
+
+        <div class="citation-block">
+            <div class="citation-label">古籍出处 (第{{ match.target_page }}页)</div>
+            <div class="citation-text">{{ match.target_text }}</div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <div class="footnotes">
+        <h3>注释</h3>
+        {% for match in matches %}
+        <div class="footnote-item" id="fn-{{ loop.index }}">
+            <span class="footnote-number">[{{ loop.index }}]</span>
+            原书第{{ match.source_page }}页引文，出自古籍第{{ match.target_page }}页，
+            匹配置信度为{{ "%.1f"|format(match.confidence * 100) }}%。
+            匹配方式: {{ match.match_type }}。
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="appendix">
+        <h3>附录：技术说明</h3>
+        <p>本报告由「引典」古籍引文匹配系统自动生成。系统采用多策略匹配算法，
+        结合全文检索（Whoosh）与相似度哈希（SimHash）技术，对文本进行交叉比对。
+        置信度分数综合考虑了文本相似度、匹配长度、上下文一致性等多项指标。</p>
+        <p style="margin-top: 15px; font-size: 12px; color: #666;">
+            报告生成时间: {{ generated_at }}
+        </p>
+    </div>
+</body>
+</html>

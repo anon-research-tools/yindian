@@ -1,0 +1,58 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+build/
+*.egg
+
+# Virtual Environment
+venv/
+.venv/
+ENV/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Project artifacts
+uploads/
+test_output/
+*.db
+tasks_state.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Cache
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Temporary files
+*.tmp
+*.temp
+
+# Distribution - keep .zip/.tar.gz, exclude uncompressed
+dist/引典.app/
+dist/引典_Windows/
+dist/引典_Linux/
+
+# Old app builds
+引典v2.app/
+
+# Test files
+test/
+final test/
+
+# Large test PDFs (exceed GitHub 100MB limit)
+tests/test_data/

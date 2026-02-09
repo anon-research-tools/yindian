@@ -46,7 +46,7 @@
 <p align="center">
   <sub>⚠️ 首次运行需要联网安装依赖，请耐心等待 | 需要 Python 3.9+ 环境</sub>
   <br/>
-  <sub>🍎 <b>macOS 用户</b>：首次打开如遇安全提示，请右键点击应用 → 选择「打开」</sub>
+  <sub>🍎 <b>macOS</b>：如遇安全提示，右键点击 → 选择「打开」 | 🪟 <b>Windows</b>：点击「更多信息」→「仍要运行」</sub>
 </p>
 
 <p align="center">
@@ -131,6 +131,18 @@
 ```bash
 xattr -cr ~/Downloads/引典.app
 ```
+
+</details>
+
+<details>
+<summary><b>🪟 Windows 安全提示（点击展开）</b></summary>
+
+首次运行时，Windows SmartScreen 可能显示「Windows 已保护你的电脑」警告。解决方法：
+
+1. 点击「更多信息」
+2. 点击「仍要运行」
+
+如果防火墙询问网络访问权限，请点击「允许访问」以便下载依赖。
 
 </details>
 

@@ -30,7 +30,7 @@
         <img src="https://img.shields.io/badge/下载-Windows-blue?style=for-the-badge&logo=windows" alt="Download for Windows"/>
       </a>
       <br/><br/>
-      <sub>解压后双击<br/><code>setup.bat</code></sub>
+      <sub>解压后双击<br/><code>启动引典.bat</code></sub>
     </td>
     <td align="center" width="200">
       <h3>🐧 Linux</h3>
@@ -38,7 +38,7 @@
         <img src="https://img.shields.io/badge/下载-Linux-orange?style=for-the-badge&logo=linux" alt="Download for Linux"/>
       </a>
       <br/><br/>
-      <sub>解压后运行<br/><code>./setup.command</code></sub>
+      <sub>解压后运行<br/><code>./启动引典.sh</code></sub>
     </td>
   </tr>
 </table>
@@ -46,7 +46,7 @@
 <p align="center">
   <sub>⚠️ 首次运行需要联网安装依赖，请耐心等待 | 需要 Python 3.9+ 环境</sub>
   <br/>
-  <sub>🍎 <b>macOS</b>：如遇安全提示，右键点击 → 选择「打开」 | 🪟 <b>Windows</b>：点击「更多信息」→「仍要运行」</sub>
+  <sub>🍎 <b>macOS</b>：双击 <code>启动引典.command</code> 即可运行 | 🪟 <b>Windows</b>：如遇安全提示，点击「更多信息」→「仍要运行」</sub>
 </p>
 
 <p align="center">
@@ -114,9 +114,9 @@
 
 | 平台 | 下载文件 | 安装方式 |
 |------|----------|----------|
-| **macOS** | `yindian_v2.0.0_macOS.zip` | 解压后双击 `引典.app` |
-| **Windows** | `yindian_v2.0.0_Windows.zip` | 解压后双击 `setup.bat` |
-| **Linux** | `yindian_v2.0.0_Linux.tar.gz` | 解压后运行 `./setup.command` |
+| **macOS** | `yindian_v2.0.0_macOS.zip` | 解压后双击 `启动引典.command` |
+| **Windows** | `yindian_v2.0.0_Windows.zip` | 解压后双击 `启动引典.bat` |
+| **Linux** | `yindian_v2.0.0_Linux.tar.gz` | 解压后运行 `./启动引典.sh` |
 
 > 首次运行会自动安装 Python 依赖，需要联网，请耐心等待。
 
@@ -125,11 +125,13 @@
 
 由于应用未经 Apple 签名，首次打开时 macOS 可能会阻止运行。解决方法：
 
-**方法一（推荐）**：右键点击 `引典.app` → 选择「打开」→ 在弹出的对话框中点击「打开」
+**方法一（最简单）**：双击 `启动引典.command` 脚本，它会自动处理权限问题并启动应用
 
-**方法二**：打开终端，运行以下命令移除隔离属性：
+**方法二**：右键点击 `引典.app` → 选择「打开」→ 在弹出的对话框中点击「打开」
+
+**方法三**：打开终端，运行以下命令移除隔离属性：
 ```bash
-xattr -cr ~/Downloads/引典.app
+xattr -cr ~/Downloads/引典_macOS/引典.app
 ```
 
 </details>

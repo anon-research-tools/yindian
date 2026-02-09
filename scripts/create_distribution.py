@@ -362,6 +362,32 @@ main "$@"
     print(f"✓ macOS 应用包创建完成: {app_dir}")
     print(f"  大小: {get_size_mb(str(app_dir)):.1f} MB")
 
+    # 创建备用启动脚本（避免 Gatekeeper 问题）
+    backup_launcher = f'''#!/bin/bash
+# ===================================================
+# 引典 (YinDian) - macOS 备用启动脚本
+# 如果双击 .app 无法启动，请使用此脚本
+# ===================================================
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+APP_PATH="$SCRIPT_DIR/{APP_NAME}.app"
+
+if [ -d "$APP_PATH" ]; then
+    # 移除隔离属性（如果存在）
+    xattr -cr "$APP_PATH" 2>/dev/null
+    # 启动应用
+    open "$APP_PATH"
+else
+    echo "错误: 找不到 {APP_NAME}.app"
+    echo "请确保此脚本与 {APP_NAME}.app 在同一目录"
+    exit 1
+fi
+'''
+    backup_launcher_path = dist_dir / f"启动{APP_NAME}.command"
+    backup_launcher_path.write_text(backup_launcher)
+    os.chmod(backup_launcher_path, 0o755)
+    print(f"✓ 备用启动脚本创建完成: {backup_launcher_path}")
+
     return app_dir
 
 
@@ -1062,7 +1088,19 @@ def main():
     if create_all or current_platform == "Darwin":
         print("-" * 60)
         app_dir = create_macos_app(dist_dir, project_root)
-        zip_path = create_zip(app_dir, f"{APP_NAME}_v{VERSION}_macOS.zip")
+        # 创建临时目录包含 .app 和启动脚本
+        macos_pkg_dir = dist_dir / f"{APP_NAME}_macOS"
+        if macos_pkg_dir.exists():
+            shutil.rmtree(macos_pkg_dir)
+        macos_pkg_dir.mkdir()
+        # 复制 .app 和启动脚本到临时目录
+        shutil.copytree(app_dir, macos_pkg_dir / f"{APP_NAME}.app")
+        backup_script = dist_dir / f"启动{APP_NAME}.command"
+        if backup_script.exists():
+            shutil.copy(backup_script, macos_pkg_dir / f"启动{APP_NAME}.command")
+            os.chmod(macos_pkg_dir / f"启动{APP_NAME}.command", 0o755)
+        # 打包
+        zip_path = create_zip(macos_pkg_dir, f"yindian_v{VERSION}_macOS.zip")
         created_packages.append(("macOS", zip_path))
         print()
 
@@ -1070,7 +1108,7 @@ def main():
     if create_all or current_platform == "Windows":
         print("-" * 60)
         win_dir = create_windows_package(dist_dir, project_root)
-        zip_path = create_zip(win_dir, f"{APP_NAME}_v{VERSION}_Windows.zip")
+        zip_path = create_zip(win_dir, f"yindian_v{VERSION}_Windows.zip")
         created_packages.append(("Windows", zip_path))
         print()
 
@@ -1078,7 +1116,7 @@ def main():
     if create_all or current_platform == "Linux":
         print("-" * 60)
         linux_dir = create_linux_package(dist_dir, project_root)
-        tarball_path = create_tarball(linux_dir, f"{APP_NAME}_v{VERSION}_Linux.tar.gz")
+        tarball_path = create_tarball(linux_dir, f"yindian_v{VERSION}_Linux.tar.gz")
         created_packages.append(("Linux", tarball_path))
         print()
 

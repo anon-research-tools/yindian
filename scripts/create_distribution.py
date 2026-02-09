@@ -76,74 +76,55 @@ def copy_source_files(dest_dir: Path, project_root: Path):
         shutil.copytree(assets_src, dest_dir / "assets")
 
 
-def create_macos_app(dist_dir: Path, project_root: Path) -> Path:
-    """创建 macOS 应用包"""
-    print("创建 macOS 应用包...")
+def create_macos_package(dist_dir: Path, project_root: Path) -> Path:
+    """创建 macOS 便携包（简化版，只有 .command 脚本）"""
+    print("创建 macOS 便携包...")
 
-    app_dir = dist_dir / f"{APP_NAME}.app"
-    contents_dir = app_dir / "Contents"
-    macos_dir = contents_dir / "MacOS"
-    resources_dir = contents_dir / "Resources"
+    macos_dir = dist_dir / f"{APP_NAME}_macOS"
 
     # 清理旧的构建
-    if app_dir.exists():
-        shutil.rmtree(app_dir)
+    if macos_dir.exists():
+        shutil.rmtree(macos_dir)
 
-    # 创建目录结构
-    for d in [macos_dir, resources_dir]:
-        d.mkdir(parents=True, exist_ok=True)
+    macos_dir.mkdir(parents=True, exist_ok=True)
+
+    # 复制源代码
+    copy_source_files(macos_dir, project_root)
 
     # 复制图标
     icon_src = project_root / "icon.icns"
     if icon_src.exists():
-        shutil.copy(icon_src, resources_dir / "icon.icns")
+        shutil.copy(icon_src, macos_dir / "icon.icns")
 
-    # 复制源代码
-    copy_source_files(resources_dir, project_root)
-
-    # 创建 Info.plist
-    info_plist = f'''<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>CFBundleDisplayName</key>
-    <string>{APP_NAME}</string>
-    <key>CFBundleExecutable</key>
-    <string>{APP_NAME}</string>
-    <key>CFBundleIconFile</key>
-    <string>icon.icns</string>
-    <key>CFBundleIdentifier</key>
-    <string>com.yindian.app</string>
-    <key>CFBundleName</key>
-    <string>{APP_NAME}</string>
-    <key>CFBundlePackageType</key>
-    <string>APPL</string>
-    <key>CFBundleShortVersionString</key>
-    <string>{VERSION}</string>
-    <key>CFBundleVersion</key>
-    <string>{VERSION}</string>
-    <key>NSHighResolutionCapable</key>
-    <true/>
-    <key>LSMinimumSystemVersion</key>
-    <string>10.15</string>
-</dict>
-</plist>
-'''
-    (contents_dir / "Info.plist").write_text(info_plist)
-
-    # 创建启动脚本
     deps_str = " ".join(CORE_DEPS)
+
+    # 创建启动脚本（类似 Linux 版本）
     launcher = f'''#!/bin/bash
 # ===================================================
 # 引典 (YinDian) - macOS 启动脚本
 # 版本: {VERSION}
+# 双击此文件即可运行
 # ===================================================
 
-# 获取应用路径
-APP_PATH="$(cd "$(dirname "$0")/.." && pwd)"
-RESOURCES="$APP_PATH/Resources"
-VENV_DIR="$RESOURCES/venv"
-LOG_FILE="$RESOURCES/install.log"
+# 获取脚本所在目录
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+VENV_DIR="$SCRIPT_DIR/venv"
+LOG_FILE="$SCRIPT_DIR/install.log"
+
+# 颜色定义
+RED='\\033[0;31m'
+GREEN='\\033[0;32m'
+YELLOW='\\033[1;33m'
+BLUE='\\033[0;34m'
+CYAN='\\033[0;36m'
+BOLD='\\033[1m'
+NC='\\033[0m'
+
+echo ""
+echo -e "${{CYAN}}====================================================${{NC}}"
+echo -e "${{CYAN}}  引典 v{VERSION} - 古籍引文匹配软件${{NC}}"
+echo -e "${{CYAN}}====================================================${{NC}}"
+echo ""
 
 # 检查 Python 版本
 check_python() {{
@@ -172,223 +153,103 @@ check_deps() {{
     return $?
 }}
 
-# 显示通知
-notify() {{
-    osascript -e "display notification \\"$1\\" with title \\"引典\\""
-}}
-
-# 在终端中运行安装（单窗口实时显示进度）
-run_install_in_terminal() {{
+# 安装依赖
+install_deps() {{
     local python="$1"
-    local icon_path="$RESOURCES/icon.icns"
-    local install_script="$RESOURCES/install_deps.sh"
 
-    # 先显示确认对话框
-    local result=$(osascript << EOF
-set iconPath to POSIX file "$icon_path"
-tell application "System Events"
-    activate
-    display dialog "欢迎使用引典！
+    echo -e "${{YELLOW}}首次运行，正在安装依赖...${{NC}}"
+    echo -e "预计需要 5-10 分钟，请耐心等待"
+    echo ""
 
-首次运行需要安装依赖组件：
-
-  ⏱  预计需要 5-10 分钟
-  🌐  需要网络连接
-  ⚠️  安装过程中请勿关闭终端窗口
-
-点击「开始安装」继续" with title "引典 v{VERSION} - 首次运行设置" buttons {{"取消", "开始安装"}} default button "开始安装" with icon file iconPath
-    return button returned of result
-end tell
-EOF
-)
-
-    if [ "$result" != "开始安装" ]; then
-        exit 0
+    # 创建虚拟环境
+    if [ ! -d "$VENV_DIR" ]; then
+        echo -e "${{BLUE}}[1/3] 创建虚拟环境...${{NC}}"
+        if ! "$python" -m venv "$VENV_DIR" >> "$LOG_FILE" 2>&1; then
+            echo -e "${{RED}}❌ 创建虚拟环境失败${{NC}}"
+            echo "详细日志: $LOG_FILE"
+            echo ""
+            echo "按回车键退出..."
+            read
+            exit 1
+        fi
+        echo -e "${{GREEN}}✅ 虚拟环境创建完成${{NC}}"
     fi
 
-    # 创建安装脚本
-    cat > "$install_script" << 'INSTALL_SCRIPT_EOF'
-#!/bin/bash
-RESOURCES="$1"
-PYTHON="$2"
-VENV_DIR="$RESOURCES/venv"
-LOG_FILE="$RESOURCES/install.log"
+    # 升级 pip
+    echo -e "${{BLUE}}[2/3] 升级 pip...${{NC}}"
+    "$VENV_DIR/bin/pip" install --upgrade pip >> "$LOG_FILE" 2>&1
+    echo -e "${{GREEN}}✅ pip 升级完成${{NC}}"
 
-# 颜色定义
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-CYAN='\033[0;36m'
-BOLD='\033[1m'
-NC='\033[0m'
-
-clear
-echo ""
-echo -e "${{CYAN}}╔════════════════════════════════════════════════════════════════╗${{NC}}"
-echo -e "${{CYAN}}║${{NC}}${{BOLD}}                                                                ${{NC}}${{CYAN}}║${{NC}}"
-echo -e "${{CYAN}}║${{NC}}${{BOLD}}              引典 v{VERSION} - 首次运行设置                    ${{NC}}${{CYAN}}║${{NC}}"
-echo -e "${{CYAN}}║${{NC}}${{BOLD}}                                                                ${{NC}}${{CYAN}}║${{NC}}"
-echo -e "${{CYAN}}╚════════════════════════════════════════════════════════════════╝${{NC}}"
-echo ""
-echo -e "  ${{YELLOW}}正在安装必要的依赖组件，请勿关闭此窗口...${{NC}}"
-echo -e "  预计需要 ${{BOLD}}5-10 分钟${{NC}}，取决于网络速度"
-echo ""
-echo -e "${{CYAN}}────────────────────────────────────────────────────────────────${{NC}}"
-echo ""
-
-# 步骤 1: 创建虚拟环境
-if [ ! -d "$VENV_DIR" ]; then
-    echo -e "  ${{BLUE}}⏳${{NC}} ${{BOLD}}[1/3]${{NC}} 创建 Python 虚拟环境..."
-    if ! "$PYTHON" -m venv "$VENV_DIR" 2>&1; then
-        echo -e "  ${{RED}}❌ 创建虚拟环境失败${{NC}}"
+    # 安装依赖
+    echo -e "${{BLUE}}[3/3] 安装核心依赖...${{NC}}"
+    echo "    (此步骤需要较长时间，请耐心等待)"
+    if ! "$VENV_DIR/bin/pip" install {deps_str} >> "$LOG_FILE" 2>&1; then
+        echo -e "${{RED}}❌ 依赖安装失败${{NC}}"
+        echo "详细日志: $LOG_FILE"
         echo ""
-        echo "  按回车键退出..."
+        echo "按回车键退出..."
         read
         exit 1
     fi
-    echo -e "  ${{GREEN}}✅${{NC}} ${{BOLD}}[1/3]${{NC}} 虚拟环境创建完成"
-else
-    echo -e "  ${{GREEN}}✅${{NC}} ${{BOLD}}[1/3]${{NC}} 虚拟环境已存在"
-fi
-echo ""
-
-# 步骤 2: 升级 pip
-echo -e "  ${{BLUE}}⏳${{NC}} ${{BOLD}}[2/3]${{NC}} 升级 pip..."
-"$VENV_DIR/bin/pip" install --upgrade pip -q >> "$LOG_FILE" 2>&1
-echo -e "  ${{GREEN}}✅${{NC}} ${{BOLD}}[2/3]${{NC}} pip 升级完成"
-echo ""
-
-# 步骤 3: 安装依赖
-echo -e "  ${{BLUE}}⏳${{NC}} ${{BOLD}}[3/3]${{NC}} 安装核心依赖 (这一步需要较长时间)..."
-echo ""
-echo -e "  ${{CYAN}}────────────────────────────────────────────────────────────────${{NC}}"
-
-if "$VENV_DIR/bin/pip" install DEPS_PLACEHOLDER 2>&1 | while IFS= read -r line; do
-    if [[ "$line" == *"Downloading"* ]]; then
-        # 提取文件名和大小
-        echo -e "       📥 $line" | sed 's/Downloading/下载中:/'
-    elif [[ "$line" == *"Installing collected"* ]]; then
-        echo -e "       📦 正在安装已下载的包..."
-    elif [[ "$line" == *"Successfully installed"* ]]; then
-        echo -e "       ${{GREEN}}✅ 安装成功${{NC}}"
-    fi
-done; then
+    echo -e "${{GREEN}}✅ 所有依赖安装完成${{NC}}"
     echo ""
-else
-    echo ""
-    echo -e "  ${{RED}}❌ 依赖安装失败${{NC}}"
-    echo -e "  详细日志: $LOG_FILE"
-    echo ""
-    echo "  按回车键退出..."
-    read
-    exit 1
-fi
-
-echo -e "  ${{CYAN}}────────────────────────────────────────────────────────────────${{NC}}"
-echo ""
-echo -e "  ${{GREEN}}✅${{NC}} ${{BOLD}}[3/3]${{NC}} 所有依赖安装完成"
-echo ""
-echo -e "${{CYAN}}════════════════════════════════════════════════════════════════${{NC}}"
-echo ""
-echo -e "  ${{GREEN}}${{BOLD}}🎉 安装完成！正在启动引典...${{NC}}"
-echo ""
-
-sleep 1
-
-# 启动应用
-export PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK=True
-exec "$VENV_DIR/bin/python3" "$RESOURCES/main.py"
-INSTALL_SCRIPT_EOF
-
-    # 替换依赖占位符
-    sed -i '' "s/DEPS_PLACEHOLDER/{deps_str}/" "$install_script"
-    chmod +x "$install_script"
-
-    # 在终端中运行安装脚本
-    osascript << EOF
-tell application "Terminal"
-    activate
-    do script "clear && \\"$install_script\\" \\"$RESOURCES\\" \\"$python\\""
-end tell
-EOF
 }}
 
 # 主程序
 main() {{
-    cd "$RESOURCES"
+    cd "$SCRIPT_DIR"
 
     # 检查 Python
+    echo "检查 Python 环境..."
     PYTHON=$(check_python)
     if [ -z "$PYTHON" ]; then
-        osascript -e 'display dialog "需要安装 Python 3.9 或更高版本\n\n请访问 https://www.python.org 下载安装" with title "引典" buttons {{"确定"}} with icon stop'
+        echo -e "${{RED}}❌ 需要安装 Python 3.9 或更高版本${{NC}}"
+        echo ""
+        echo "请访问 https://www.python.org 下载安装"
+        echo "或使用 Homebrew: brew install python@3.11"
+        echo ""
+        echo "按回车键退出..."
+        read
         exit 1
     fi
+    echo -e "Python: ${{GREEN}}$PYTHON${{NC}}"
+    echo ""
 
-    # 检查是否需要安装依赖
-    NEED_INSTALL=false
+    # 检查依赖
     if [ -f "$VENV_DIR/bin/python3" ]; then
         PYTHON="$VENV_DIR/bin/python3"
         if ! check_deps "$PYTHON"; then
-            NEED_INSTALL=true
+            install_deps "$PYTHON"
         fi
     else
         if ! check_deps "$PYTHON"; then
-            NEED_INSTALL=true
+            install_deps "$PYTHON"
+            PYTHON="$VENV_DIR/bin/python3"
         fi
     fi
 
-    # 如果需要安装依赖，在终端中运行安装
-    if [ "$NEED_INSTALL" = true ]; then
-        run_install_in_terminal "$PYTHON"
-        exit 0
-    fi
-
-    # 依赖已安装，直接启动应用
+    # 使用虚拟环境的 Python
     if [ -f "$VENV_DIR/bin/python3" ]; then
         PYTHON="$VENV_DIR/bin/python3"
     fi
 
+    # 禁用 PaddlePaddle 网络检查（加快启动）
     export PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK=True
-    exec "$PYTHON" "$RESOURCES/main.py"
+
+    echo -e "${{GREEN}}启动应用...${{NC}}"
+    exec "$PYTHON" "$SCRIPT_DIR/main.py"
 }}
 
 main "$@"
 '''
-    launcher_path = macos_dir / APP_NAME
+    launcher_path = macos_dir / f"启动{APP_NAME}.command"
     launcher_path.write_text(launcher)
     os.chmod(launcher_path, 0o755)
 
-    print(f"✓ macOS 应用包创建完成: {app_dir}")
-    print(f"  大小: {get_size_mb(str(app_dir)):.1f} MB")
+    print(f"✓ macOS 便携包创建完成: {macos_dir}")
+    print(f"  大小: {get_size_mb(str(macos_dir)):.1f} MB")
 
-    # 创建备用启动脚本（避免 Gatekeeper 问题）
-    backup_launcher = f'''#!/bin/bash
-# ===================================================
-# 引典 (YinDian) - macOS 备用启动脚本
-# 如果双击 .app 无法启动，请使用此脚本
-# ===================================================
-
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-APP_PATH="$SCRIPT_DIR/{APP_NAME}.app"
-
-if [ -d "$APP_PATH" ]; then
-    # 移除隔离属性（如果存在）
-    xattr -cr "$APP_PATH" 2>/dev/null
-    # 启动应用
-    open "$APP_PATH"
-else
-    echo "错误: 找不到 {APP_NAME}.app"
-    echo "请确保此脚本与 {APP_NAME}.app 在同一目录"
-    exit 1
-fi
-'''
-    backup_launcher_path = dist_dir / f"启动{APP_NAME}.command"
-    backup_launcher_path.write_text(backup_launcher)
-    os.chmod(backup_launcher_path, 0o755)
-    print(f"✓ 备用启动脚本创建完成: {backup_launcher_path}")
-
-    return app_dir
+    return macos_dir
 
 
 def create_windows_package(dist_dir: Path, project_root: Path) -> Path:
@@ -1087,20 +948,8 @@ def main():
     # macOS
     if create_all or current_platform == "Darwin":
         print("-" * 60)
-        app_dir = create_macos_app(dist_dir, project_root)
-        # 创建临时目录包含 .app 和启动脚本
-        macos_pkg_dir = dist_dir / f"{APP_NAME}_macOS"
-        if macos_pkg_dir.exists():
-            shutil.rmtree(macos_pkg_dir)
-        macos_pkg_dir.mkdir()
-        # 复制 .app 和启动脚本到临时目录
-        shutil.copytree(app_dir, macos_pkg_dir / f"{APP_NAME}.app")
-        backup_script = dist_dir / f"启动{APP_NAME}.command"
-        if backup_script.exists():
-            shutil.copy(backup_script, macos_pkg_dir / f"启动{APP_NAME}.command")
-            os.chmod(macos_pkg_dir / f"启动{APP_NAME}.command", 0o755)
-        # 打包
-        zip_path = create_zip(macos_pkg_dir, f"yindian_v{VERSION}_macOS.zip")
+        macos_dir = create_macos_package(dist_dir, project_root)
+        zip_path = create_zip(macos_dir, f"yindian_v{VERSION}_macOS.zip")
         created_packages.append(("macOS", zip_path))
         print()
 

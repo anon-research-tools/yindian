@@ -18,7 +18,7 @@
   <tr>
     <td align="center" width="200">
       <h3>🍎 macOS</h3>
-      <a href="https://github.com/anon-research-tools/yindian/releases/latest/download/引典_v2.0.0_macOS.zip">
+      <a href="https://github.com/anon-research-tools/yindian/releases/latest/download/yindian_v2.0.0_macOS.zip">
         <img src="https://img.shields.io/badge/下载-macOS-black?style=for-the-badge&logo=apple" alt="Download for macOS"/>
       </a>
       <br/><br/>
@@ -26,7 +26,7 @@
     </td>
     <td align="center" width="200">
       <h3>🪟 Windows</h3>
-      <a href="https://github.com/anon-research-tools/yindian/releases/latest/download/引典_v2.0.0_Windows.zip">
+      <a href="https://github.com/anon-research-tools/yindian/releases/latest/download/yindian_v2.0.0_Windows.zip">
         <img src="https://img.shields.io/badge/下载-Windows-blue?style=for-the-badge&logo=windows" alt="Download for Windows"/>
       </a>
       <br/><br/>
@@ -34,7 +34,7 @@
     </td>
     <td align="center" width="200">
       <h3>🐧 Linux</h3>
-      <a href="https://github.com/anon-research-tools/yindian/releases/latest/download/引典_v2.0.0_Linux.tar.gz">
+      <a href="https://github.com/anon-research-tools/yindian/releases/latest/download/yindian_v2.0.0_Linux.tar.gz">
         <img src="https://img.shields.io/badge/下载-Linux-orange?style=for-the-badge&logo=linux" alt="Download for Linux"/>
       </a>
       <br/><br/>
@@ -112,9 +112,9 @@
 
 | 平台 | 下载文件 | 安装方式 |
 |------|----------|----------|
-| **macOS** | `引典_v2.0.0_macOS.zip` | 解压后双击 `启动引典.command` |
-| **Windows** | `引典_v2.0.0_Windows.zip` | 解压后双击 `setup.bat` |
-| **Linux** | `引典_v2.0.0_Linux.tar.gz` | 解压后运行 `./setup.command` |
+| **macOS** | `yindian_v2.0.0_macOS.zip` | 解压后双击 `启动引典.command` |
+| **Windows** | `yindian_v2.0.0_Windows.zip` | 解压后双击 `setup.bat` |
+| **Linux** | `yindian_v2.0.0_Linux.tar.gz` | 解压后运行 `./setup.command` |
 
 > 首次运行会自动安装 Python 依赖，需要联网，请耐心等待。
 
